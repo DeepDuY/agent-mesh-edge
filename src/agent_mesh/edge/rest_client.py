@@ -126,6 +126,7 @@ class EdgeRestClient:
         version: str,
         distro: str | None = None,
         arch: str | None = None,
+        ip_address: str | None = None,
         cpu_percent: float | None = None,
         mem_percent: float | None = None,
         mem_used_mb: float | None = None,
@@ -142,6 +143,8 @@ class EdgeRestClient:
             "arch": arch,
             "version": version,
         }
+        if ip_address:
+            body["ip_address"] = ip_address
         if cpu_percent is not None:
             body["cpu_percent"] = cpu_percent
         if mem_percent is not None:

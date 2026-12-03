@@ -13,6 +13,7 @@ from agent_mesh.edge.config_writer import (
     get_device_id,
     get_distro,
     get_hostname,
+    get_local_ip,
     get_os,
     parse_model_list,
     persist_edge_token,
@@ -124,6 +125,7 @@ class EdgeAgent(TaskRunnerMixin, UpgradeMixin):
     async def _loop(self) -> None:
         backoff = 1.0
         device_id = get_device_id(self.install_dir)
+        local_ip = get_local_ip(self.client.base_url)
         while not self._stop_event.is_set():
             try:
                 metrics = self._collect_metrics()
@@ -136,6 +138,7 @@ class EdgeAgent(TaskRunnerMixin, UpgradeMixin):
                     distro=get_distro(),
                     arch=get_arch(),
                     version=self.version,
+                    ip_address=local_ip,
                     cpu_percent=metrics["cpu_percent"],
                     mem_percent=metrics["mem_percent"],
                     mem_used_mb=metrics["mem_used_mb"],

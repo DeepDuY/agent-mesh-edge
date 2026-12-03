@@ -125,6 +125,31 @@ def get_hostname() -> str:
     return platform.node()
 
 
+def get_local_ip(orchestrator_url: str) -> str | None:
+    """IP of the local interface used to reach the orchestrator.
+
+    Opens a UDP socket and connects it (no packets are sent) so the OS picks
+    the outbound route; ``getsockname`` then reports that interface's address.
+    Returns ``None`` when the host is unknown or unreachable.
+    """
+    import socket
+    from urllib.parse import urlparse
+
+    url = orchestrator_url or ""
+    parsed = urlparse(url if "://" in url else f"http://{url}")
+    host = parsed.hostname
+    if not host:
+        return None
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.settimeout(1.0)
+            sock.connect((host, port))
+            return sock.getsockname()[0]
+    except OSError:
+        return None
+
+
 def get_os() -> str:
     system = platform.system().lower()
     if system == "darwin":
